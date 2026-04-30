@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Modo Videojuego - Tabla Periódica</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px #00eaff;
+    }
+    h1 { color: #00eaff; }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    .barra {
+      height: 15px;
+      background: #333;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progreso {
+      height: 100%;
+      width: 0%;
+      background: #00eaff;
+      transition: width 0.3s;
+    }
+    .question {
+      margin: 20px 0;
+      font-size: 18px;
+    }
+    button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #00eaff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover { background: #00bcd4; }
+    .correct { background: #4caf50 !important; }
+    .incorrect { background: #f44336 !important; }
+    .final {
+      font-size: 22px;
+      margin-top: 20px;
+      color: #00ffcc;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎮 Modo Videojuego: Tabla Periódica</h1>
+
+  <p>Nombre: <input type="text" id="nombre"></p>
+  <p>Grupo: <input type="text" id="grupo"></p>
+
+  <div class="hud">
+    <div>⭐ Puntos: <span id="puntos">0</span></div>
+    <div>❤️ Vidas: <span id="vidas">3</span></div>
+    <div>⏱️ Tiempo: <span id="tiempo">60</span>s</div>
+  </div>
+
+  <div class="barra"><div class="progreso" id="barra"></div></div>
+
+  <div id="juego"></div>
+
+  <div class="final" id="final"></div>
+</div>
+
+<script>
+let index = 0;
+let puntos = 0;
+let vidas = 3;
+let tiempo = 60;
+
+const preguntas = [
+  {q:"Símbolo del Hidrógeno", opciones:["H","O","He","Li"], correcta:0},
+  {q:"Número atómico 6", opciones:["Carbono","Oxígeno","Nitrógeno","Helio"], correcta:0},
+  {q:"Metal alcalino", opciones:["Na","Cl","O","Ne"], correcta:0},
+  {q:"Gas noble", opciones:["Neón","Hierro","Calcio","Sodio"], correcta:0},
+  {q:"Símbolo del Oro", opciones:["Au","Ag","O","Fe"], correcta:0},
+  {q:"Elemento Fe", opciones:["Hierro","Flúor","Fósforo","Francio"], correcta:0},
+  {q:"Halógeno", opciones:["Cloro","Oxígeno","Helio","Zinc"], correcta:0},
+  {q:"Número atómico del Oxígeno", opciones:["8","6","7","10"], correcta:0},
+  {q:"Elemento más ligero", opciones:["Hidrógeno","Helio","Litio","Carbono"], correcta:0},
+  {q:"Símbolo del Sodio", opciones:["Na","So","S","Sn"], correcta:0},
+  {q:"Elemento líquido", opciones:["Mercurio","Hierro","Oro","Plata"], correcta:0},
+  {q:"Grupo gases nobles", opciones:["18","1","2","17"], correcta:0},
+  {q:"No metal", opciones:["Carbono","Calcio","Hierro","Sodio"], correcta:0},
+  {q:"Símbolo del Potasio", opciones:["K","P","Pt","Po"], correcta:0},
+  {q:"Usado en cables eléctricos", opciones:["Cobre","Oxígeno","Cloro","Helio"], correcta:0}
+];
+
+const juego = document.getElementById("juego");
+
+function mostrarPregunta() {
+  if (index >= preguntas.length || vidas <= 0 || tiempo <= 0) {
+    terminarJuego();
+    return;
+  }
+
+  let p = preguntas[index];
+
+  document.getElementById("barra").style.width = ((index/preguntas.length)*100) + "%";
+
+  juego.innerHTML = `<div class="question">${index+1}. ${p.q}</div>` +
+    p.opciones.map((op, i) =>
+      `<button onclick="responder(${i}, this)">${op}</button>`
+    ).join("");
+}
+
+function responder(opcion, btn) {
+  let correcta = preguntas[index].correcta;
+
+  if (opcion === correcta) {
+    puntos += 10;
+    btn.classList.add("correct");
+  } else {
+    vidas--;
+    btn.classList.add("incorrect");
+  }
+
+  document.getElementById("puntos").innerText = puntos;
+  document.getElementById("vidas").innerText = vidas;
+
+  index++;
+
+  setTimeout(mostrarPregunta, 700);
+}
+
+function terminarJuego() {
+  juego.innerHTML = "";
+  document.getElementById("barra").style.width = "100%";
+
+  let mensaje = "";
+  if (puntos >= 120) mensaje = "🏆 ¡Excelente!";
+  else if (puntos >= 80) mensaje = "👍 Buen trabajo";
+  else mensaje = "📚 Sigue practicando";
+
+  document.getElementById("final").innerHTML =
+    `${mensaje}<br>Puntos: ${puntos}<br><button onclick="descargar()">Descargar evidencia</button>`;
+}
+
+function descargar() {
+  const nombre = document.getElementById("nombre").value;
+  const grupo = document.getElementById("grupo").value;
+
+  const contenido = `Alumno: ${nombre}\nGrupo: ${grupo}\nPuntos: ${puntos}`;
+
+  const blob = new Blob([contenido], { type: 'text/plain' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'resultado_juego.txt';
+  link.click();
+}
+
+setInterval(() => {
+  tiempo--;
+  document.getElementById("tiempo").innerText = tiempo;
+  if (tiempo <= 0) terminarJuego();
+}, 1000);
+
+mostrarPregunta();
+</script>
+
+</body>
+</html>
